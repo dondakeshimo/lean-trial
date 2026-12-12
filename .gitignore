@@ -221,3 +221,17 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# --- Lean / Lake -------------------------------------------------------------
+# Lake のビルド成果物（olean/ilean、生成 C、実行ファイル）
+.lake/
+# 個別に残ってしまった場合の保険
+*.olean
+*.ilean
+*.trace.
+
+# 注意（Python テンプレ由来の行との衝突）:
+#   `lib/` は上で ignore されているため、Lean 側に lib/ という名前の
+#   ディレクトリを作らない。パッケージは LeanTrial/ に置く。
+#   `*.so` も ignore されている（FFI の成果物は commit しない方針として正しい）。
+#   `build/` と `target/` は ignore 済みだが、Lake は .lake/build を使うため影響なし。

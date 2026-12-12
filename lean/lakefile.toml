@@ -1,0 +1,24 @@
+# Lean 側パッケージ定義。
+#
+# `lakefile.lean` ではなく TOML を使う理由:
+#   - lakefile 変更時に Lake 自身を再ビルドしなくて済む
+#   - 依存とターゲットが宣言的に読める
+# カスタムビルドターゲット（FFI で .so を作る等）が必要になった時点で .lean に移行する。
+
+name = "lean-trial"
+version = "0.1.0"
+defaultTargets = ["LeanTrial", "lean-trial", "lean-trial-test"]
+
+# モデル本体（lib）。ディレクトリ名 LeanTrial/ と名前を一致させる。
+[[lean_lib]]
+name = "LeanTrial"
+
+# JSON Lines の CLI。差分テストの Lean 側の入口。
+[[lean_exe]]
+name = "lean-trial"
+root = "Main"
+
+# Lean 単体で完結する自己テスト。
+[[lean_exe]]
+name = "lean-trial-test"
+root = "LeanTrialTest.Main"
