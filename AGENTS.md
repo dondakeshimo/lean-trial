@@ -18,7 +18,7 @@ Lean 4 と Python で「数理的な証明」と「プロダクションコー�
 ```
 lean-trial/
 ├─ AGENTS.md                     # このファイル（構成と作業規約の索引）
-├─ README.md                     # 目的、v1 の問題（給湯システムの仕様検証）、ロードマップ
+├─ README.md                     # 目的、今の問題（給湯システムの仕様検証）、複雑性の追加候補
 ├─ mise.toml                     # ツールの導入（uv / elan）とタスクの定義（`mise tasks` で一覧）
 ├─ .gitignore                    # Python + Lean。`lib/` と `*.so` が ignore 済みな点に注意
 ├─ docs/
@@ -31,7 +31,7 @@ lean-trial/
 │  └─ spec/
 │     └─ protocol.md             # 結合点の仕様（JSON Lines、入力スキーマ、違反コード、比較規則）
 ├─ corpus/                       # 差分テスト用の共有入力（JSONL、1 行 = 1 `input`）
-│  └─ v1_heater.jsonl            # v1（給湯システム）の 35 ケース
+│  └─ heater.jsonl               # 給湯システムの 35 ケース
 ├─ scripts/
 │  └─ check.sh                   # 全チェックの順序と見出し（`mise run check` の中身）
 ├─ lean/                         # Lake パッケージ（ここが Lean 側のルート）
@@ -126,7 +126,7 @@ cd python && uv run ruff check .
 
 - 題材は「給湯システムの仕様検証」に決定（`README.md`）。API は ADR 0001、仕様の置き場と違反コードは ADR 0002。
 - モデルは**検証器**（`spec` と `state` を受け取り違反の一覧を返す）。最適化はしない。
-- `corpus/` は **JSONL の `input` 列**（1 行 1 ケース）。v1 の 35 ケースは手書き固定。
+- `corpus/` は **JSONL の `input` 列**（1 行 1 ケース）。35 ケースは手書き固定。
 - Mathlib は**入れていない**（方針: なしで始め、証明が本格化したら toolchain ごと切り替える）。
 - 差分テストは「正常系の値」と「異常系の code/message」の両方を比較する。
 

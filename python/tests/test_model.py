@@ -1,4 +1,4 @@
-"""検証器の意味論の単体テスト（`docs/spec/protocol.md` の v1）。
+"""検証器の意味論の単体テスト（`docs/spec/protocol.md`）。
 
 `evaluate` の出力を**固定値で**検査する。Lean との一致は `test_lean_cli.py` が見る。
 """

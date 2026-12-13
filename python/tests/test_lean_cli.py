@@ -11,7 +11,7 @@ import shutil
 import pytest
 
 from lean_trial import lean_cli, model
-from lean_trial.corpus import CORPUS_V1, load_corpus
+from lean_trial.corpus import CORPUS_HEATER, load_corpus
 from lean_trial.differential import compare, format_report
 
 pytestmark = pytest.mark.integration
@@ -27,7 +27,7 @@ def _require_lean() -> None:
 def test_lean_matches_python_on_corpus() -> None:
     """コーパス全件で Lean と Python の出力が一致する。"""
     _require_lean()
-    inputs = load_corpus(CORPUS_V1)
+    inputs = load_corpus(CORPUS_HEATER)
     mismatches = compare(lean_cli.run(inputs), [model.evaluate(value) for value in inputs])
     assert not mismatches, format_report(mismatches)
 
@@ -35,7 +35,7 @@ def test_lean_matches_python_on_corpus() -> None:
 def test_lean_batches() -> None:
     """1 プロセスで複数ケースを処理し、順序を保つ。"""
     _require_lean()
-    inputs = load_corpus(CORPUS_V1)[:5]
+    inputs = load_corpus(CORPUS_HEATER)[:5]
     results = lean_cli.run(inputs)
     assert results == [model.evaluate(value) for value in inputs]
 

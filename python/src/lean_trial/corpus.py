@@ -14,8 +14,8 @@ from lean_trial.lean_cli import REPO_ROOT
 #: コーパスの置き場所。
 CORPUS_DIR: Path = REPO_ROOT / "corpus"
 
-#: v1（給湯システム）のコーパス。
-CORPUS_V1: Path = CORPUS_DIR / "v1_heater.jsonl"
+#: 給湯システムのコーパス。
+CORPUS_HEATER: Path = CORPUS_DIR / "heater.jsonl"
 
 
 def load_corpus(path: Path) -> list[object]:
@@ -24,4 +24,4 @@ def load_corpus(path: Path) -> list[object]:
     return [json.loads(line) for line in lines if line.strip()]
 
 
-__all__ = ["CORPUS_DIR", "CORPUS_V1", "load_corpus"]
+__all__ = ["CORPUS_DIR", "CORPUS_HEATER", "load_corpus"]

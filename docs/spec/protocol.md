@@ -49,7 +49,7 @@ Lean 側は `LeanTrial.ErrorCode`、Python 側は `lean_trial.protocol.ErrorCode
 
 ---
 
-## ドメイン: 給湯システムの仕様検証（v1）
+## ドメイン: 給湯システムの仕様検証
 
 モデルは**検証器**である。機器仕様（`spec`）と運転状態（`state`）を受け取り、
 運転状態が仕様を満たすかを判定する。**最適化はしない**。
@@ -238,4 +238,4 @@ Lean 側は `LeanTrial.ErrorCode`、Python 側は `lean_trial.protocol.ErrorCode
 
 - 証明の対象をどこまで広げるか（現在は混合の温度とヒーター出力の下界まで）
 - Mathlib 導入のタイミング
-- v2 以降（`README.md` のロードマップ）の入力形式
+- 入力を広げるときの形式（`README.md` の「複雑性の追加候補」を参照）
