@@ -8,7 +8,7 @@ Lean 4 と Python で「数理的な証明」と「プロダクションコー�
 1. **Lean は直接使わない。** アプリケーションから Lean を呼び出さないし、Lean から Python も呼ばない。
    同じ入力列を両方に与え、出力が一致することを確認する（差分テスト）。
 2. **Lean と Python は同格。** どちらかを他方の下に置かない。サブディレクトリを並列に持つ。
-3. **結合点は 1 つだけ。** `spec/protocol.md` の JSON Lines 仕様。ここを変える時は
+3. **結合点は 1 つだけ。** `docs/spec/protocol.md` の JSON Lines 仕様。ここを変える時は
    Lean / Python / 仕様書の 3 つを同時に更新する。
 4. **エラーは例外ではなく値。** 成功も失敗も JSON に落として比較する。
 5. **ドメインは未決定。** 現時点のモデルは恒等関数の仮実装（`evaluate input = ok input`）。
@@ -18,23 +18,32 @@ Lean 4 と Python で「数理的な証明」と「プロダクションコー�
 ```
 lean-trial/
 ├─ AGENTS.md                     # このファイル（構成と作業規約の索引）
-├─ README.md                     # リポジトリの目的（1 行）
-├─ Makefile                      # 開発用の入口。`make help` で一覧
+├─ README.md                     # 目的、v1 の問題（給湯システムの仕様検証）、ロードマップ
+├─ mise.toml                     # ツールの導入（uv / elan）とタスクの定義（`mise tasks` で一覧）
 ├─ .gitignore                    # Python + Lean。`lib/` と `*.so` が ignore 済みな点に注意
-├─ spec/
-│  └─ protocol.md                # 結合点の仕様（JSON Lines、エラーコード、比較規則）
-├─ corpus/                       # 差分テスト用の共有入力。形式は未決定（現状 .gitkeep のみ）
+├─ docs/
+│  ├─ adr/                       # 設計判断の記録（1 決定 = 1 ファイル）
+│  │  ├─ TEMPLATE.md             # ADR の雛形
+│  │  ├─ INDEX.md                # ADR の索引と運用手順
+│  │  ├─ 0001_verifier_api_spec.md                 # 検証器 API の仕様（採用）
+│  │  ├─ 0002_spec_layout_and_violation_codes.md   # docs/spec への移動と違反コードの置き場（採用）
+│  │  └─ 0003_mise_and_version_ownership.md        # Make → mise、バージョンは elan / uv（採用）
+│  └─ spec/
+│     └─ protocol.md             # 結合点の仕様（JSON Lines、入力スキーマ、違反コード、比較規則）
+├─ corpus/                       # 差分テスト用の共有入力（JSONL、1 行 = 1 `input`）
+│  └─ v1_heater.jsonl            # v1（給湯システム）の 35 ケース
 ├─ scripts/
-│  └─ check.sh                   # Lean + Python の全チェック（`make check` の中身）
+│  └─ check.sh                   # 全チェックの順序と見出し（`mise run check` の中身）
 ├─ lean/                         # Lake パッケージ（ここが Lean 側のルート）
 │  ├─ lean-toolchain             # Lean のバージョン固定（commit する）
 │  ├─ lakefile.toml              # ターゲット定義（lib + exe 2 つ）
 │  ├─ lake-manifest.json         # 依存の固定（commit する）
-│  ├─ LeanTrial.lean             # lib の入口。下の 4 つを import するだけ
+│  ├─ LeanTrial.lean             # lib の入口。下の 5 つを import するだけ
 │  ├─ LeanTrial/
 │  │  ├─ Basic.lean              # Result / ErrorCode / ErrorValue と JSON 表現（プロトコルの語彙）
 │  │  ├─ Model/
-│  │  │  └─ Basic.lean           # モデル本体 `evaluate`。I/O を持たない（仮実装）
+│  │  │  ├─ Basic.lean           # ドメイン型と入力の復号（スキーマ検査）
+│  │  │  └─ Verify.lean          # 検証器 `Spec.verify` と `evaluate`。I/O を持たない
 │  │  ├─ Bridge/
 │  │  │  └─ JsonLines.lean       # 1 行 1 リクエストの境界面 `respond`
 │  │  └─ Spec/
@@ -45,29 +54,41 @@ lean-trial/
 └─ python/                       # Python パッケージ（uv 管理）
    ├─ pyproject.toml             # 依存・ruff・mypy・pytest の設定を集約
    ├─ uv.lock                    # 依存の固定（commit する）
+   ├─ .python-version            # uv が読む Python のバージョン（3.13）
    ├─ src/lean_trial/
    │  ├─ __init__.py
    │  ├─ protocol.py             # ワイヤー表現の encode/decode（仕様の Python 側）
-   │  ├─ model.py                # モデル本体 `evaluate`（Lean と同じ意味論、仮実装）
+   │  ├─ model.py                # 検証器 `evaluate`（Lean と同じ意味論）
+   │  ├─ corpus.py               # `corpus/` の読み込み
    │  ├─ lean_cli.py             # Lean 実行ファイルをバッチ起動するドライバ
    │  ├─ json_equal.py           # JSON 値の意味論的比較（bool と数値を区別）
    │  └─ differential.py         # 結果列の比較とレポート（ドメイン非依存）
    └─ tests/
       ├─ test_protocol.py        # ワイヤー表現の roundtrip と異常系
       ├─ test_differential.py    # 比較器・json_equal の単体テスト
+      ├─ test_model.py           # 検証器の意味論（固定値での単体テスト）
+      ├─ test_corpus.py          # コーパスの読み込みと Python 側だけで閉じる検査
       └─ test_lean_cli.py        # Lean を実際に起動する統合テスト（`integration` マーカー）
 ```
 
 ## コマンド
 
+ツールの導入とタスクは `mise.toml`。初回だけ `mise trust` が要る。
+
 ```bash
-make setup        # Lean ビルド + Python 依存同期
-make lean-build   # cd lean && lake build（Spec/ の #guard もここで走る）
-make lean-test    # cd lean && lake exe lean-trial-test
-make py-check     # ruff check / ruff format --check / mypy / pytest
-make check        # 上記すべて（scripts/check.sh）
-make clean        # .lake と Python キャッシュを削除
+mise install          # uv と elan を入れる（Lean 本体はまだ入らない）
+mise tasks            # タスク一覧（説明付き）
+mise run setup        # elan 初期化 → Lean 取得 → ビルド → Python 依存同期
+mise run elan-setup   # elan を初期化する（冪等）
+mise run lean-setup   # lean/lean-toolchain のツールチェーンを入れる
+mise run lean-build   # cd lean && lake build（Spec/ の #guard もここで走る）
+mise run lean-test    # cd lean && lake exe lean-trial-test
+mise run py-check     # ruff check / ruff format --check / mypy / pytest（並列）
+mise run check        # 上記すべて（scripts/check.sh。順番に実行）
+mise run clean        # .lake と Python キャッシュを削除
 ```
+
+`mise run check` は最初に `elan-setup` を流し、`lean/lean-toolchain` の内容を表示する。
 
 個別に叩く場合:
 
@@ -84,7 +105,7 @@ cd python && uv run ruff check .
 ## 作業規約
 
 - **`lean/` と `python/` のモデルは常に同期させる。** `evaluate` の意味論を変えるときは
-  両方と `spec/protocol.md`（必要なら `corpus/`）を同じコミットで更新する。
+  両方と `docs/spec/protocol.md`（必要なら `corpus/`）を同じコミットで更新する。
 - **Lean 側のモデルは I/O を持たない。** I/O は `LeanTrial/Bridge/` に隔離する。
   証明（`Spec/`）は `Model/` に依存してよいが、その逆は禁止。
 - **`lean/` のディレクトリ名 = モジュール名。** 追加したファイルは `LeanTrial.lean`
@@ -96,23 +117,30 @@ cd python && uv run ruff check .
 - Python 側は ruff / mypy(strict) / pytest がすべて通る状態を保つ。`tests/` は
   docstring と型注釈の規則を免除している（`pyproject.toml` の per-file-ignores）。
 - 依存を追加したら `uv.lock` と `lake-manifest.json` を一緒にコミットする。
+- **設計判断は `docs/adr/` に記録する。** 新しい決定は `TEMPLATE.md` をコピーし、
+  `INDEX.md` に 1 行足す。過去の ADR は書き換えず、変更は新しい ADR で行う。
+- **数式や制約の定式化はドキュメントではなく Lean に置く。** README と ADR は
+  「何を検証するか」と「なぜその API か」を書き、式そのものは `lean/` が持つ。
 
 ## 現状
 
-- モデルは**恒等関数の仮実装**（`evaluate input = ok input`）。差分テストの配管だけが通っている。
+- 題材は「給湯システムの仕様検証」に決定（`README.md`）。API は ADR 0001、仕様の置き場と違反コードは ADR 0002。
+- モデルは**検証器**（`spec` と `state` を受け取り違反の一覧を返す）。最適化はしない。
+- `corpus/` は **JSONL の `input` 列**（1 行 1 ケース）。v1 の 35 ケースは手書き固定。
 - Mathlib は**入れていない**（方針: なしで始め、証明が本格化したら toolchain ごと切り替える）。
 - 差分テストは「正常系の値」と「異常系の code/message」の両方を比較する。
 
 ## 未決定（勝手に決めない）
 
-- 対象ドメイン（何の意味論を 2 実装で持つか）
-- `corpus/` の形式と持ち方（手書き固定ケース / 生成器 / 両方）
-- 証明の対象（どの性質を `Spec/` で示すか）と Mathlib 導入のタイミング
+- `corpus/` の生成方法（手書き固定のみ / 生成器を併用）
+- 証明の対象をどこまで広げるか（混合の温度、ヒーター出力の下界までは実装済み）
+- Mathlib 導入のタイミング
 
 ## 環境メモ
 
-- Lean は elan 管理（`~/.elan`）。`lean-toolchain` でバージョン固定。`lake` が PATH に
-  無ければ `source ~/.elan/env` するかログインシェル（`bash -l`）から実行する。
+- **mise は「導入」だけ。** `[tools]` は `uv` と `github:leanprover/elan`。
+  バージョンは mise に書かない（二重管理になるため。ADR 0003）。
+- **Lean のバージョンの正は `lean/lean-toolchain` ただ 1 つ。** elan が読む。
+  `~/.elan/bin` が PATH に入る（`[env] _.path`）。初回は `mise run elan-setup` → `mise run lean-setup`。
+- **Python のバージョンの正は `python/.python-version`。** uv が読む（`python/.venv`）。
 - GUI は無い。VS Code / InfoView は使えない前提で、CLI（`lake build` / `#guard` / pytest）で回す。
-- Python は uv 管理（`python/.venv`）。`uv` が PATH に無ければ
-  `curl -LsSf https://astral.sh/uv/install.sh | sh`。

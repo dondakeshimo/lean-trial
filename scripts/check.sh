@@ -1,23 +1,31 @@
 #!/usr/bin/env bash
-# Lean と Python の全チェックを順に実行する。
-# `make check` はこのスクリプトを呼ぶだけ。
+# Lean と Python の全チェックを順に実行する（`mise run check` の中身）。
+#
+# - 途中で失敗したら止める（fail fast）
+# - 並列にすると出力が混ざるので、意図的に順番に回す
+# - 個々のコマンドは mise.toml のタスクが持つ。ここは順序と見出しだけ
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+
+echo "==> toolchain: elan の初期化"
+mise run elan-setup
+echo "    lean $(tr -d '\n' < lean/lean-toolchain)"
 
 echo "==> Lean: build"
-(cd "$ROOT/lean" && lake build)
+mise run lean-build
 
 echo "==> Lean: self test"
-(cd "$ROOT/lean" && lake exe lean-trial-test)
+mise run lean-test
 
 echo "==> Python: ruff"
-(cd "$ROOT/python" && uv run --quiet ruff check . && uv run --quiet ruff format --check .)
+mise run py-lint
 
 echo "==> Python: mypy"
-(cd "$ROOT/python" && uv run --quiet mypy)
+mise run py-type
 
-echo "==> Python: pytest (include differential tests)"
-(cd "$ROOT/python" && uv run --quiet pytest)
+echo "==> Python: pytest"
+mise run py-test
 
 echo "OK"

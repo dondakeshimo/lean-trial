@@ -1,6 +1,6 @@
 """Lean と Python の唯一の結合点（JSON Lines プロトコル）。
 
-仕様は `spec/protocol.md`。Lean 側の対応実装は
+仕様は `docs/spec/protocol.md`。Lean 側の対応実装は
 `lean/LeanTrial/Model/Basic.lean`（意味論）と
 `lean/LeanTrial/Bridge/JsonLines.lean`（境界面）。
 """

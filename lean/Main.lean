@@ -10,8 +10,11 @@ stdin から JSON Lines を読み、1 行 1 行レスポンスを stdout に書�
 使い方:
 ```
 $ printf '{"input": 42}\n' | lake exe lean-trial
-{"kind":"ok","value":42}
+{"code":"invalidInput","kind":"error","message":"wrong type: input (expected object)"}
 ```
+
+入出力の形は `docs/spec/protocol.md`、ドメイン（給湯システムの検証）は
+`LeanTrial/Model/Verify.lean` を参照。
 -/
 
 open Lean

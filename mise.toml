@@ -1,0 +1,97 @@
+# 開発環境とタスクの入口。
+#
+#   mise install      # uv と elan を入れる
+#   mise run setup    # elan を初期化し、Lean をビルドして Python の依存を同期する
+#   mise tasks        # タスク一覧
+#   mise run check    # Lean + Python の全チェック
+#
+# ランタイムのバージョンは「その言語のバージョン管理ツール」に任せる。
+#
+#   - Lean   : elan が lean/lean-toolchain を読む
+#   - Python : uv が python/.python-version を読む
+#
+# mise はその 2 つ（elan / uv）の**導入だけ**を担当する。mise 自身にバージョンを
+# 書くと二重管理になり、必ずずれるため置かない。
+
+[tools]
+uv = "latest"
+# mise のレジストリに elan が無いので、バックエンドを直接書く。
+# 入るのは elan-init（elan のインストーラ）。初期化は `mise run elan-setup`。
+"github:leanprover/elan" = "latest"
+
+[env]
+# elan が作る proxy（elan / lean / lake）を PATH に足す。
+_.path = ["{{env.HOME}}/.elan/bin"]
+
+# --- セットアップ -----------------------------------------------------------
+
+[tasks.elan-setup]
+description = "elan を初期化する（初回だけ実質仕事をする）"
+run = """
+if [ ! -x "$HOME/.elan/bin/elan" ]; then
+  elan-init -y --no-modify-path --default-toolchain none
+fi
+"""
+
+[tasks.lean-setup]
+description = "lean/lean-toolchain のツールチェーンを入れる"
+dir = "{{config_root}}/lean"
+run = "elan toolchain install \"$(cat lean-toolchain)\""
+
+[tasks.setup]
+description = "ツールを揃え、Lean をビルドし、Python の依存を同期する"
+run = """
+set -e
+mise run elan-setup
+mise run lean-setup
+mise run lean-build
+mise run py-sync
+"""
+
+# --- Lean -------------------------------------------------------------------
+
+[tasks.lean-build]
+description = "cd lean && lake build（Spec/ の #guard も走る）"
+dir = "{{config_root}}/lean"
+run = "lake build"
+
+[tasks.lean-test]
+description = "Lean 単体の自己テスト（lake exe lean-trial-test）"
+dir = "{{config_root}}/lean"
+run = "lake exe lean-trial-test"
+
+# --- Python -----------------------------------------------------------------
+
+[tasks.py-sync]
+description = "cd python && uv sync"
+dir = "{{config_root}}/python"
+run = "uv sync"
+
+[tasks.py-lint]
+description = "ruff check + ruff format --check"
+dir = "{{config_root}}/python"
+run = "uv run ruff check . && uv run ruff format --check ."
+
+[tasks.py-type]
+description = "mypy (strict)"
+dir = "{{config_root}}/python"
+run = "uv run mypy"
+
+[tasks.py-test]
+description = "pytest（integration マーカーを含む）"
+dir = "{{config_root}}/python"
+run = "uv run pytest"
+
+[tasks.py-check]
+description = "Python の全チェック（lint / type / test を並列に）"
+depends = ["py-lint", "py-type", "py-test"]
+
+# --- まとめ -----------------------------------------------------------------
+
+[tasks.check]
+description = "Lean + Python の全チェック（scripts/check.sh。順番に実行する）"
+run = "./scripts/check.sh"
+
+[tasks.clean]
+description = ".lake と Python のキャッシュを削除"
+run = "rm -rf lean/.lake python/.venv python/.pytest_cache python/.mypy_cache python/.ruff_cache"

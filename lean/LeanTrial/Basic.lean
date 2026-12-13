@@ -8,7 +8,7 @@ open Lean
 Lean を「検証器」として Python 実装と突き合わせるためのモデル。
 
 `lean/` と `python/` は同格であり、片方が他方を呼び出す関係にはない。
-唯一の結合点は `spec/protocol.md` で定義した JSON Lines の入出力契約。
+唯一の結合点は `docs/spec/protocol.md` で定義した JSON Lines の入出力契約。
 -/
 
 namespace LeanTrial

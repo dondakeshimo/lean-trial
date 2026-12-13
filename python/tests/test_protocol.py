@@ -1,4 +1,4 @@
-"""`spec/protocol.md` のワイヤー表現のテスト。"""
+"""`docs/spec/protocol.md` のワイヤー表現のテスト。"""
 
 from __future__ import annotations
 
