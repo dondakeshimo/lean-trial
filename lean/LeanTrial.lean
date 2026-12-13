@@ -2,7 +2,7 @@ import LeanTrial.Basic
 import LeanTrial.Model.Basic
 import LeanTrial.Model.Verify
 import LeanTrial.Bridge.JsonLines
-import LeanTrial.Spec.Basic
+import LeanTrial.Proof.Basic
 
 /-!
 # LeanTrial
@@ -18,5 +18,5 @@ Lean を「検証器」として Python 実装と突き合わせるためのモ�
 - `LeanTrial.Model.Basic`      : ドメイン型と入力の復号（スキーマ検査）
 - `LeanTrial.Model.Verify`     : 検証器の意味論。I/O を持たない
 - `LeanTrial.Bridge.JsonLines` : 1 行 1 リクエストの境界面
-- `LeanTrial.Spec.Basic`       : 性質の証明と `#guard`（`lake build` 時に検査される）
+- `LeanTrial.Proof.Basic`      : 性質の証明。`Model/` にのみ依存し、I/O を持たない
 -/

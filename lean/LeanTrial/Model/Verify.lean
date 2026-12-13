@@ -34,6 +34,15 @@ def outflow (pairs : Array EdgePair) (v : String) : Int × Int :=
     (fun acc p => if p.1.src == v then (acc.1 + p.2.flow, acc.2 + p.2.heat) else acc)
     (0, 0)
 
+/-! 定義に付随する `simp` 補題。`Proof/` を import しない利用者にも効くよう、
+定義と同じモジュールに置く（ADR 0004）。 -/
+
+/-- 辺が無ければ流入は 0。 -/
+@[simp] theorem inflow_empty (v : String) : inflow #[] v = (0, 0) := rfl
+
+/-- 辺が無ければ流出は 0。 -/
+@[simp] theorem outflow_empty (v : String) : outflow #[] v = (0, 0) := rfl
+
 /-! ## 検査 -/
 
 /-- 辺ごとの検査。 -/

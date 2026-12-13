@@ -11,7 +11,8 @@ open Lean
 1 行 1 リクエストのストリーム処理。Python 側 `python/src/lean_trial/lean_cli.py` が
 このプロトコルで Lean 実行ファイルを叩く（詳細は `docs/spec/protocol.md`）。
 
-ここだけが「外界」に触れる層。`Model/` と `Spec/` は I/O を持たない。
+ここだけが「外界」に触れる層。`Model/` と `Proof/` は I/O を持たず、
+`Proof/` はこのモジュールに依存しない（依存の向きは `Proof/` → `Model/` の一方向）。
 -/
 
 namespace LeanTrial

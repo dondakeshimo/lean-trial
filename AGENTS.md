@@ -46,11 +46,11 @@ lean-trial/
 │  │  │  └─ Verify.lean          # 検証器 `Spec.verify` と `evaluate`。I/O を持たない
 │  │  ├─ Bridge/
 │  │  │  └─ JsonLines.lean       # 1 行 1 リクエストの境界面 `respond`
-│  │  └─ Spec/
-│  │     └─ Basic.lean           # 性質の証明と `#guard`（`lake build` 時に検査される）
+│  │  └─ Proof/
+│  │     └─ Basic.lean           # 性質の証明。`Model/` にのみ依存し、I/O を持たない
 │  ├─ Main.lean                  # exe `lean-trial`: stdin → 1 行 1 レスポンス
 │  └─ LeanTrialTest/
-│     └─ Main.lean               # exe `lean-trial-test`: Lean 単体の自己テスト
+│     └─ Main.lean               # exe `lean-trial-test`: 自己テスト + `#guard`（ワイヤー検査）
 └─ python/                       # Python パッケージ（uv 管理）
    ├─ pyproject.toml             # 依存・ruff・mypy・pytest の設定を集約
    ├─ uv.lock                    # 依存の固定（commit する）
@@ -81,7 +81,7 @@ mise tasks            # タスク一覧（説明付き）
 mise run setup        # elan 初期化 → Lean 取得 → ビルド → Python 依存同期
 mise run elan-setup   # elan を初期化する（冪等）
 mise run lean-setup   # lean/lean-toolchain のツールチェーンを入れる
-mise run lean-build   # cd lean && lake build（Spec/ の #guard もここで走る）
+mise run lean-build   # cd lean && lake build（LeanTrialTest の #guard もここで走る）
 mise run lean-test    # cd lean && lake exe lean-trial-test
 mise run py-check     # ruff check / ruff format --check / mypy / pytest（並列）
 mise run check        # 上記すべて（scripts/check.sh。順番に実行）
@@ -107,7 +107,9 @@ cd python && uv run ruff check .
 - **`lean/` と `python/` のモデルは常に同期させる。** `evaluate` の意味論を変えるときは
   両方と `docs/spec/protocol.md`（必要なら `corpus/`）を同じコミットで更新する。
 - **Lean 側のモデルは I/O を持たない。** I/O は `LeanTrial/Bridge/` に隔離する。
-  証明（`Spec/`）は `Model/` に依存してよいが、その逆は禁止。
+  依存の向きは `Proof/` → `Model/` → `Basic` の一方向だけ。**`Proof/` は `Bridge/` に
+  依存しない**（ワイヤー表現に触る検査は `LeanTrialTest/Main.lean` の `#guard` に置く）。
+  逆向きの import はいずれも禁止。
 - **`lean/` のディレクトリ名 = モジュール名。** 追加したファイルは `LeanTrial.lean`
   （または親）から import しないと `lake build` でビルドされない。
 - **`lean/` に `lib/` を作らない。** ルート `.gitignore`（Python テンプレ）が `lib/` を
@@ -129,6 +131,7 @@ cd python && uv run ruff check .
 - `corpus/` は **JSONL の `input` 列**（1 行 1 ケース）。35 ケースは手書き固定。
 - Mathlib は**入れていない**（方針: なしで始め、証明が本格化したら toolchain ごと切り替える）。
 - 差分テストは「正常系の値」と「異常系の code/message」の両方を比較する。
+- Lean 側の層は `Proof/` → `Model/` → `Basic` の一方向。`Proof/` は `Bridge/` を知らない（ADR 0004）。
 
 ## 未決定（勝手に決めない）
 

@@ -10,7 +10,7 @@ Python 側 `python/src/lean_trial/model.py` と**同じ意味論**を持つ実�
 ワイヤー表現は `docs/spec/protocol.md`。
 
 このファイルはドメインの型と、`spec` / `state` の復号（スキーマ検査）だけを持つ。
-検査の意味論は `LeanTrial/Model/Verify.lean`、性質は `LeanTrial/Spec/Basic.lean`。
+検査の意味論は `LeanTrial/Model/Verify.lean`、性質は `LeanTrial/Proof/Basic.lean`。
 -/
 
 namespace LeanTrial

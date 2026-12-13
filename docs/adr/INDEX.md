@@ -7,6 +7,7 @@
 | [0001](0001_verifier_api_spec.md) | 検証器 API の仕様を定める | 採用 | 2026-12-13 |
 | [0002](0002_spec_layout_and_violation_codes.md) | spec を docs/spec に置き、違反コードを仕様に含める | 採用 | 2026-12-13 |
 | [0003](0003_mise_and_version_ownership.md) | Make をやめて mise にし、ランタイムのバージョンは elan / uv に任せる | 採用 | 2026-12-13 |
+| [0004](0004_proof_layout_and_wire_checks.md) | 証明を Proof/ に改名し、ワイヤー検査を LeanTrialTest に分離する | 採用 | 2026-12-13 |
 
 ## 運用
 

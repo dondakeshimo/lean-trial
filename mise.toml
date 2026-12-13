@@ -51,7 +51,7 @@ mise run py-sync
 # --- Lean -------------------------------------------------------------------
 
 [tasks.lean-build]
-description = "cd lean && lake build（Spec/ の #guard も走る）"
+description = "cd lean && lake build（LeanTrialTest の #guard も走る）"
 dir = "{{config_root}}/lean"
 run = "lake build"
 

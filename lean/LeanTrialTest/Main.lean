@@ -143,6 +143,23 @@ def checks : List (String × Bool) :=
 
 end Test
 
+/-! ## ビルド時に走る検査
+
+`lake build` の時点で評価される。実行時の `Test.checks` と違い、こちらは
+**コンパイルが通ること自体**が検査になる。ワイヤー表現に触るので、証明を置く
+`Proof/` ではなくここに置く（`docs/adr/0004`）。 -/
+
+#guard Test.hasKind (Test.request Test.okState) "ok"
+#guard Test.hasFeasible (Test.request Test.okState) true
+#guard Test.violationCodes (Test.request Test.okState) == []
+#guard Test.derivedNum (Test.request Test.okState) == some 75
+#guard Test.hasFeasible (Test.request Test.tooColdState) false
+#guard Test.hasViolation (Test.request Test.tooColdState) "outletTemperatureTooLow"
+#guard Test.derivedNum (Test.request Test.tooColdState) == some 30
+#guard Test.hasViolation (Test.request Test.overflowState) "capacityExceeded"
+#guard Test.hasViolation (Test.request Test.hotHeaterState) "heaterPowerExceeded"
+#guard Test.hasKind "{oops" "error" && Test.hasCode "{oops" "invalidInput"
+
 def main : IO UInt32 := do
   let mut failures : Nat := 0
   for (name, ok) in Test.checks do
