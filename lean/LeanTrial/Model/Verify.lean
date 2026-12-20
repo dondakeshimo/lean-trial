@@ -18,9 +18,12 @@ namespace LeanTrial
 /-- 1 本の辺の（質量流量, 熱流量）を足し込む対象。 -/
 abbrev EdgePair := Edge × EdgeState
 
-/-- 仕様と運転状態を辺ごとに突き合わせた列。 -/
+/-- 仕様と運転状態を辺ごとに突き合わせた列。
+
+`Array.zip` はカーネルで簡約できない（`decide` が止まる）ため、`List.zip` を使う。
+長さが違うときは短い方に切り詰められる点は同じ。 -/
 def Spec.pairs (spec : Spec) (st : State) : Array EdgePair :=
-  spec.edges.zip st.edges
+  (List.zip spec.edges.toList st.edges.toList).toArray
 
 /-- ノード `v` に**流入**する辺の（流量合計, 熱量合計）。 -/
 def inflow (pairs : Array EdgePair) (v : String) : Int × Int :=
@@ -45,51 +48,46 @@ def outflow (pairs : Array EdgePair) (v : String) : Int × Int :=
 
 /-! ## 検査 -/
 
+-- 1 本の辺についての違反。`edgeViolations` の `flatMap` 用。
+def edgeToViolations (spec : Spec) (p : EdgePair) : Array Violation :=
+  let e := p.1
+  let s := p.2
+  (if s.flow < 0 then #[⟨.negativeFlow, e.id, some s.flow⟩] else #[])
+  ++ (if s.flow > e.capacity then #[⟨.capacityExceeded, e.id, some e.capacity⟩] else #[])
+  ++ (if s.heat < 0 || s.heat > spec.boilingTemperature * s.flow then
+        #[⟨.heatOutOfRange, e.id, none⟩] else #[])
+
 /-- 辺ごとの検査。 -/
 def edgeViolations (spec : Spec) (st : State) : Array Violation :=
-  (spec.pairs st).foldl
-    (fun acc p =>
-      let e := p.1
-      let s := p.2
-      let acc := if s.flow < 0 then acc.push ⟨.negativeFlow, e.id, some s.flow⟩ else acc
-      let acc :=
-        if s.flow > e.capacity then acc.push ⟨.capacityExceeded, e.id, some e.capacity⟩ else acc
-      if s.heat < 0 || s.heat > spec.boilingTemperature * s.flow then
-        acc.push ⟨.heatOutOfRange, e.id, none⟩
-      else acc)
-    #[]
+  (spec.pairs st).flatMap (edgeToViolations spec)
+
+-- 1 個のノードについての違反。種別によって収支の形が変わる。
+def nodeToViolations (spec : Spec) (pairs : Array EdgePair) (heaterPower : Int)
+    (n : Node) : Array Violation :=
+  let (fin, hin) := inflow pairs n.id
+  let (fout, hout) := outflow pairs n.id
+  match n.kind with
+  | .source =>
+    -- 流出する水はすべて給水温度。供給量そのものは自由。
+    let residual := hout - spec.coldTemperature * fout
+    if residual != 0 then #[⟨.energyImbalance, n.id, some residual⟩] else #[]
+  | .heater =>
+    (if fin != fout then #[⟨.massImbalance, n.id, some (fin - fout)⟩] else #[])
+    ++ (let residual := hin + heaterPower - hout
+        if residual != 0 then #[⟨.energyImbalance, n.id, some residual⟩] else #[])
+  | .tank =>
+    (if fin != fout then #[⟨.massImbalance, n.id, some (fin - fout)⟩] else #[])
+    ++ (let residual := hin - hout
+        if residual != 0 then #[⟨.energyImbalance, n.id, some residual⟩] else #[])
+  | .sink =>
+    (if fin != spec.demand then #[⟨.demandUnsatisfied, n.id, some spec.demand⟩] else #[])
+    ++ (if 0 < fin && hin < spec.requiredTemperature * fin then
+          #[⟨.outletTemperatureTooLow, n.id, some spec.requiredTemperature⟩] else #[])
 
 /-- ノードごとの検査。種別によって収支の形が変わる。 -/
 def nodeViolations (spec : Spec) (st : State) : Array Violation :=
   let pairs := spec.pairs st
-  spec.nodes.foldl
-    (fun acc n =>
-      let (fin, hin) := inflow pairs n.id
-      let (fout, hout) := outflow pairs n.id
-      match n.kind with
-      | .source =>
-        -- 流出する水はすべて給水温度。供給量そのものは自由。
-        let residual := hout - spec.coldTemperature * fout
-        if residual != 0 then acc.push ⟨.energyImbalance, n.id, some residual⟩ else acc
-      | .heater =>
-        let acc :=
-          if fin != fout then acc.push ⟨.massImbalance, n.id, some (fin - fout)⟩ else acc
-        let residual := hin + st.heaterPower - hout
-        if residual != 0 then acc.push ⟨.energyImbalance, n.id, some residual⟩ else acc
-      | .tank =>
-        let acc :=
-          if fin != fout then acc.push ⟨.massImbalance, n.id, some (fin - fout)⟩ else acc
-        let residual := hin - hout
-        if residual != 0 then acc.push ⟨.energyImbalance, n.id, some residual⟩ else acc
-      | .sink =>
-        let acc :=
-          if fin != spec.demand then
-            acc.push ⟨.demandUnsatisfied, n.id, some spec.demand⟩
-          else acc
-        if 0 < fin && hin < spec.requiredTemperature * fin then
-          acc.push ⟨.outletTemperatureTooLow, n.id, some spec.requiredTemperature⟩
-        else acc)
-    #[]
+  spec.nodes.flatMap (nodeToViolations spec pairs st.heaterPower)
 
 /-- ヒーター出力の検査。`heater` ノードはちょうど 1 個ある前提。 -/
 def heaterPowerViolations (spec : Spec) (st : State) : Array Violation :=

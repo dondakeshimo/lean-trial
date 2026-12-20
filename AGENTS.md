@@ -31,23 +31,27 @@ lean-trial/
 │  └─ spec/
 │     └─ protocol.md             # 結合点の仕様（JSON Lines、入力スキーマ、違反コード、比較規則）
 ├─ corpus/                       # 差分テスト用の共有入力（JSONL、1 行 = 1 `input`）
-│  └─ heater.jsonl               # 給湯システムの 35 ケース
+│  └─ heater.jsonl               # 給湯システムの 38 ケース
 ├─ scripts/
 │  └─ check.sh                   # 全チェックの順序と見出し（`mise run check` の中身）
 ├─ lean/                         # Lake パッケージ（ここが Lean 側のルート）
 │  ├─ lean-toolchain             # Lean のバージョン固定（commit する）
 │  ├─ lakefile.toml              # ターゲット定義（lib + exe 2 つ）
 │  ├─ lake-manifest.json         # 依存の固定（commit する）
-│  ├─ LeanTrial.lean             # lib の入口。下の 5 つを import するだけ
+│  ├─ LeanTrial.lean             # lib の入口。下のモジュールを import するだけ
 │  ├─ LeanTrial/
 │  │  ├─ Basic.lean              # Result / ErrorCode / ErrorValue と JSON 表現（プロトコルの語彙）
 │  │  ├─ Model/
 │  │  │  ├─ Basic.lean           # ドメイン型と入力の復号（スキーマ検査）
-│  │  │  └─ Verify.lean          # 検証器 `Spec.verify` と `evaluate`。I/O を持たない
+│  │  │  ├─ Verify.lean          # 検証器 `Spec.verify` と `evaluate`。I/O を持たない
+│  │  │  └─ WellFormed.lean      # `verify` が前提にしている構造の不変条件 `WellFormed`
 │  │  ├─ Bridge/
 │  │  │  └─ JsonLines.lean       # 1 行 1 リクエストの境界面 `respond`
 │  │  └─ Proof/
-│  │     └─ Basic.lean           # 性質の証明。`Model/` にのみ依存し、I/O を持たない
+│  │     ├─ Basic.lean           # モデルに依存しない算術的な事実
+│  │     ├─ Verify.lean          # `verify` の出力の精密化（辺・ノード・ヒーター出力）
+│  │     ├─ Witness.lean         # 仮定の非空虚性の証人
+│  │     └─ CrossCheck.lean      # `verify` の出力どうしのクロスチェック
 │  ├─ Main.lean                  # exe `lean-trial`: stdin → 1 行 1 レスポンス
 │  └─ LeanTrialTest/
 │     └─ Main.lean               # exe `lean-trial-test`: 自己テスト + `#guard`（ワイヤー検査）
@@ -128,15 +132,16 @@ cd python && uv run ruff check .
 
 - 題材は「給湯システムの仕様検証」に決定（`README.md`）。API は ADR 0001、仕様の置き場と違反コードは ADR 0002。
 - モデルは**検証器**（`spec` と `state` を受け取り違反の一覧を返す）。最適化はしない。
-- `corpus/` は **JSONL の `input` 列**（1 行 1 ケース）。35 ケースは手書き固定。
+- `corpus/` は **JSONL の `input` 列**（1 行 1 ケース）。38 ケースは手書き固定。
 - Mathlib は**入れていない**（方針: なしで始め、証明が本格化したら toolchain ごと切り替える）。
 - 差分テストは「正常系の値」と「異常系の code/message」の両方を比較する。
 - Lean 側の層は `Proof/` → `Model/` → `Basic` の一方向。`Proof/` は `Bridge/` を知らない（ADR 0004）。
+- `Proof/Verify.lean` が `verify` の出力についての定理、`Proof/CrossCheck.lean` が出力どうしの一致、`Proof/Witness.lean` が仮定の非空虚性を持つ。
 
 ## 未決定（勝手に決めない）
 
 - `corpus/` の生成方法（手書き固定のみ / 生成器を併用）
-- 証明の対象をどこまで広げるか（混合の温度、ヒーター出力の下界までは実装済み）
+- 証明の対象をどこまで広げるか（現在は `verify` の辺・ノード・ヒーター出力の条件と、派生水温と違反検査の一致まで。系全体の集計収支とヒーター下界への接続は未着手）
 - Mathlib 導入のタイミング
 
 ## 環境メモ

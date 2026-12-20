@@ -237,6 +237,15 @@ def _decode_spec(payload: dict[str, object]) -> Spec:
     )
     demand = _as_int(_field(obj, "demand", "spec.demand"), "spec.demand")
     heater_max = _as_int(_field(obj, "heaterMax", "spec.heaterMax"), "spec.heaterMax")
+    if demand < 0:
+        msg = "spec.demand: must not be negative"
+        raise SchemaError(msg)
+    if required < cold:
+        msg = "spec.requiredTemperature: must be >= coldTemperature"
+        raise SchemaError(msg)
+    if required > boiling:
+        msg = "spec.requiredTemperature: must be <= boilingTemperature"
+        raise SchemaError(msg)
     nodes = _decode_nodes(_as_array(_field(obj, "nodes", "spec.nodes"), "spec.nodes"))
 
     counts = {"source": 0, "heater": 0, "tank": 0, "sink": 0}

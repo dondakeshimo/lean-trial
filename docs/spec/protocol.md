@@ -136,28 +136,31 @@ Lean 側は `LeanTrial.ErrorCode`、Python 側は `lean_trial.protocol.ErrorCode
 | 6 | `spec.requiredTemperature` 同上 | 同上 |
 | 7 | `spec.demand` 同上 | 同上 |
 | 8 | `spec.heaterMax` 同上 | 同上 |
-| 9 | `spec.nodes` が無い / array でない | `missing field: spec.nodes` / `wrong type: spec.nodes (expected array)` |
-| 10 | 各ノード（添字順）: object でない | `wrong type: spec.nodes[i] (expected object)` |
-| 11 | 各ノード: `id` が無い / string でない / パターン外 | `missing field: ...id` / `wrong type: ...id (expected string)` / `invalid id: <id>` |
-| 12 | 各ノード: `kind` が無い / string でない / 未知 | `missing field: ...kind` / `wrong type: ...kind (expected string)` / `unknown node kind: <kind>` |
-| 13 | 各ノード: `id` が既出 | `duplicate id: <id>` |
-| 14 | `heater` ノードが 1 個でない | `spec.nodes: expected exactly one heater node` |
-| 15 | `sink` ノードが 1 個でない | `spec.nodes: expected exactly one sink node` |
-| 16 | `source` ノードが 0 個 | `spec.nodes: expected at least one source node` |
-| 17 | `spec.edges` が無い / array でない | `missing field: spec.edges` / `wrong type: spec.edges (expected array)` |
-| 18 | 各辺（添字順）: object でない | `wrong type: spec.edges[i] (expected object)` |
-| 19 | 各辺: `id` / `from` / `to` が無い / string でない / パターン外 | 同上の形 |
-| 20 | 各辺: `capacity` が無い / 整数でない | `missing field: ...capacity` / `wrong type: ...capacity (expected integer)` |
-| 21 | 各辺: `id` が既出 | `duplicate id: <id>` |
-| 22 | 各辺: `from` / `to` が未知のノード | `unknown node: <id>` |
-| 23 | 各辺: `from` が `source` ノード | `source node has incoming edge: <edge id>` |
-| 24 | 各辺: `to` が `sink` ノード | `sink node has outgoing edge: <edge id>` |
-| 25 | `state` が無い | `missing field: state` |
-| 26 | `state` が object でない | `wrong type: state (expected object)` |
-| 27 | `state.edges` が無い / array でない | `missing field: state.edges` / `wrong type: state.edges (expected array)` |
-| 28 | `state.edges` の長さが `spec.edges` と違う | `state.edges: length mismatch` |
-| 29 | 各要素（添字順）: object でない / `flow`, `heat` が無い・整数でない | 同上の形 |
-| 30 | `state.heaterPower` が無い / 整数でない | `missing field: state.heaterPower` / `wrong type: state.heaterPower (expected integer)` |
+| 9 | `spec.demand` が負 | `spec.demand: must not be negative` |
+| 10 | `spec.requiredTemperature < spec.coldTemperature` | `spec.requiredTemperature: must be >= coldTemperature` |
+| 11 | `spec.requiredTemperature > spec.boilingTemperature` | `spec.requiredTemperature: must be <= boilingTemperature` |
+| 12 | `spec.nodes` が無い / array でない | `missing field: spec.nodes` / `wrong type: spec.nodes (expected array)` |
+| 13 | 各ノード（添字順）: object でない | `wrong type: spec.nodes[i] (expected object)` |
+| 14 | 各ノード: `id` が無い / string でない / パターン外 | `missing field: ...id` / `wrong type: ...id (expected string)` / `invalid id: <id>` |
+| 15 | 各ノード: `kind` が無い / string でない / 未知 | `missing field: ...kind` / `wrong type: ...kind (expected string)` / `unknown node kind: <kind>` |
+| 16 | 各ノード: `id` が既出 | `duplicate id: <id>` |
+| 17 | `heater` ノードが 1 個でない | `spec.nodes: expected exactly one heater node` |
+| 18 | `sink` ノードが 1 個でない | `spec.nodes: expected exactly one sink node` |
+| 19 | `source` ノードが 0 個 | `spec.nodes: expected at least one source node` |
+| 20 | `spec.edges` が無い / array でない | `missing field: spec.edges` / `wrong type: spec.edges (expected array)` |
+| 21 | 各辺（添字順）: object でない | `wrong type: spec.edges[i] (expected object)` |
+| 22 | 各辺: `id` / `from` / `to` が無い / string でない / パターン外 | 同上の形 |
+| 23 | 各辺: `capacity` が無い / 整数でない | `missing field: ...capacity` / `wrong type: ...capacity (expected integer)` |
+| 24 | 各辺: `id` が既出 | `duplicate id: <id>` |
+| 25 | 各辺: `from` / `to` が未知のノード | `unknown node: <id>` |
+| 26 | 各辺: `from` が `source` ノード | `source node has incoming edge: <edge id>` |
+| 27 | 各辺: `to` が `sink` ノード | `sink node has outgoing edge: <edge id>` |
+| 28 | `state` が無い | `missing field: state` |
+| 29 | `state` が object でない | `wrong type: state (expected object)` |
+| 30 | `state.edges` が無い / array でない | `missing field: state.edges` / `wrong type: state.edges (expected array)` |
+| 31 | `state.edges` の長さが `spec.edges` と違う | `state.edges: length mismatch` |
+| 32 | 各要素（添字順）: object でない / `flow`, `heat` が無い・整数でない | 同上の形 |
+| 33 | `state.heaterPower` が無い / 整数でない | `missing field: state.heaterPower` / `wrong type: state.heaterPower (expected integer)` |
 
 `...` は当該パス（例: `spec.nodes[2].id`, `state.edges[0].flow`）。
 
@@ -236,6 +239,6 @@ Lean 側は `LeanTrial.ErrorCode`、Python 側は `lean_trial.protocol.ErrorCode
 
 ## 未決定
 
-- 証明の対象をどこまで広げるか（現在は混合の温度とヒーター出力の下界まで）
+- 証明の対象をどこまで広げるか（現在は `verify` の辺・ノード・ヒーター出力の条件と、派生水温と違反検査の一致まで）
 - Mathlib 導入のタイミング
 - 入力を広げるときの形式（`README.md` の「複雑性の追加候補」を参照）

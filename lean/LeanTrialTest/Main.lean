@@ -110,6 +110,18 @@ def unknownKindSpec : String :=
 def danglingEdgeSpec : String :=
   r#""spec":{"coldTemperature":15,"boilingTemperature":100,"requiredTemperature":60,"demand":200,"heaterMax":20000,"nodes":[{"id":"tap","kind":"source"},{"id":"heater","kind":"heater"},{"id":"faucet","kind":"sink"}],"edges":[{"id":"e1","from":"tap","to":"sea","capacity":400}]}"#
 
+/-- `spec.demand` が負の `spec`（#9）。 -/
+def negativeDemandSpec : String :=
+  r#""spec":{"coldTemperature":15,"boilingTemperature":100,"requiredTemperature":60,"demand":-1,"heaterMax":20000,"nodes":[{"id":"tap","kind":"source"},{"id":"heater","kind":"heater"},{"id":"faucet","kind":"sink"}],"edges":[]}"#
+
+/-- `spec.requiredTemperature < spec.coldTemperature` の `spec`（#10）。 -/
+def requiredBelowColdSpec : String :=
+  r#""spec":{"coldTemperature":15,"boilingTemperature":100,"requiredTemperature":10,"demand":200,"heaterMax":20000,"nodes":[{"id":"tap","kind":"source"},{"id":"heater","kind":"heater"},{"id":"faucet","kind":"sink"}],"edges":[]}"#
+
+/-- `spec.requiredTemperature > spec.boilingTemperature` の `spec`（#11）。 -/
+def requiredAboveBoilingSpec : String :=
+  r#""spec":{"coldTemperature":15,"boilingTemperature":100,"requiredTemperature":150,"demand":200,"heaterMax":20000,"nodes":[{"id":"tap","kind":"source"},{"id":"heater","kind":"heater"},{"id":"faucet","kind":"sink"}],"edges":[]}"#
+
 /-- 空の `state`（辺の長さが合わない）。 -/
 def emptyState : String :=
   r#"{"edges":[],"heaterPower":0}"#
@@ -139,6 +151,11 @@ def checks : List (String × Bool) :=
   , ("error: 未知のノード種別", hasCode (requestWith unknownKindSpec emptyState) "invalidInput")
   , ("error: 未知のノードを参照する辺",
       hasCode (requestWith danglingEdgeSpec emptyState) "invalidInput")
+  , ("error: demand が負", hasCode (requestWith negativeDemandSpec emptyState) "invalidInput")
+  , ("error: required < cold",
+      hasCode (requestWith requiredBelowColdSpec emptyState) "invalidInput")
+  , ("error: required > boiling",
+      hasCode (requestWith requiredAboveBoilingSpec emptyState) "invalidInput")
   ]
 
 end Test
@@ -159,6 +176,9 @@ end Test
 #guard Test.hasViolation (Test.request Test.overflowState) "capacityExceeded"
 #guard Test.hasViolation (Test.request Test.hotHeaterState) "heaterPowerExceeded"
 #guard Test.hasKind "{oops" "error" && Test.hasCode "{oops" "invalidInput"
+#guard Test.hasCode (Test.requestWith Test.negativeDemandSpec Test.emptyState) "invalidInput"
+#guard Test.hasCode (Test.requestWith Test.requiredBelowColdSpec Test.emptyState) "invalidInput"
+#guard Test.hasCode (Test.requestWith Test.requiredAboveBoilingSpec Test.emptyState) "invalidInput"
 
 def main : IO UInt32 := do
   let mut failures : Nat := 0

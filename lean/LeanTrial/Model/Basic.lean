@@ -27,6 +27,14 @@ inductive NodeKind where
 
 namespace NodeKind
 
+/-- `heater` との `BEq` を等号に直す。 -/
+theorem beq_heater (k : NodeKind) : (k == .heater) = true ↔ k = .heater := by
+  cases k <;> decide
+
+/-- `sink` との `BEq` を等号に直す。 -/
+theorem beq_sink (k : NodeKind) : (k == .sink) = true ↔ k = .sink := by
+  cases k <;> decide
+
 /-- ワイヤー表現の文字列から種別へ。未知なら `none`。 -/
 def ofString : String → Option NodeKind
   | "source" => some .source
@@ -68,6 +76,25 @@ structure Spec where
   nodes : Array Node
   edges : Array Edge
   deriving Inhabited
+
+/-! ### ドメインの整合
+
+`decodeSpec` が `invalidInput` として弾く条件のうち、値の大小関係だけを述語にしたもの。
+定理は `Spec.verify` が任意の `Spec` を受け取るので、この仮定を明示的に渡す。
+-/
+
+/-- 温度と需要の整合。`invalidInput` と同じ条件。 -/
+def Spec.Sane (spec : Spec) : Prop :=
+  0 ≤ spec.demand ∧ spec.coldTemperature ≤ spec.requiredTemperature ∧
+    spec.requiredTemperature ≤ spec.boilingTemperature
+
+/-- `Sane` の Bool 版。 -/
+def Spec.saneB (spec : Spec) : Bool :=
+  decide (0 ≤ spec.demand) && decide (spec.coldTemperature ≤ spec.requiredTemperature) &&
+    decide (spec.requiredTemperature ≤ spec.boilingTemperature)
+
+theorem Spec.saneB_iff (spec : Spec) : Spec.saneB spec = true ↔ Spec.Sane spec := by
+  simp [Spec.saneB, Spec.Sane, and_assoc]
 
 /-- 1 本の辺の運転状態。 -/
 structure EdgeState where
@@ -243,6 +270,12 @@ def decodeSpec (input : Json) : Except ErrorValue Spec := do
     "spec.requiredTemperature"
   let demand ← asInt (← field obj "demand" "spec.demand") "spec.demand"
   let heaterMax ← asInt (← field obj "heaterMax" "spec.heaterMax") "spec.heaterMax"
+  if demand < 0 then
+    throw (inputError "spec.demand: must not be negative")
+  if requiredTemperature < coldTemperature then
+    throw (inputError "spec.requiredTemperature: must be >= coldTemperature")
+  if requiredTemperature > boilingTemperature then
+    throw (inputError "spec.requiredTemperature: must be <= boilingTemperature")
   let nodesArr ← asArray (← field obj "nodes" "spec.nodes") "spec.nodes"
   let nodes ← decodeNodes nodesArr
   let spec : Spec :=

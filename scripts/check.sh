@@ -19,6 +19,12 @@ mise run lean-build
 echo "==> Lean: self test"
 mise run lean-test
 
+echo "==> Lean: no sorry / axiom / native_decide"
+if grep -rnE '\bsorry\b|\bnative_decide\b|^[[:space:]]*axiom ' lean --include='*.lean'; then
+  echo "    forbidden proof hole found (sorry / axiom / native_decide)"
+  exit 1
+fi
+
 echo "==> Python: ruff"
 mise run py-lint
 

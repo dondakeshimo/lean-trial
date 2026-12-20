@@ -215,3 +215,18 @@ def test_schema_errors(
 ) -> None:
     base = make_input([ZERO] * 6)
     assert evaluate(mutate(base)) == Err(ErrorValue(code="invalidInput", message=message))
+
+
+@pytest.mark.parametrize(
+    ("overrides", "message"),
+    [
+        ({"demand": -1}, "spec.demand: must not be negative"),
+        ({"required": 10}, "spec.requiredTemperature: must be >= coldTemperature"),
+        ({"required": 150}, "spec.requiredTemperature: must be <= boilingTemperature"),
+    ],
+)
+def test_sane_errors(overrides: dict[str, int], message: str) -> None:
+    """温度・需要の整合は `invalidInput`（`docs/spec/protocol.md` #9〜#11）。"""
+    assert set(overrides) <= {"demand", "required"}
+    payload = make_input([ZERO] * 6, **overrides)
+    assert evaluate(payload) == Err(ErrorValue(code="invalidInput", message=message))
