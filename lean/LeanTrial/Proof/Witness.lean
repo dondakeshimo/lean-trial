@@ -34,8 +34,18 @@ theorem witness_sane : witnessSpec.Sane := by
   decide
 
 theorem witness_wellFormed : witnessSpec.WellFormed witnessState := by
-  rw [← Spec.wellFormedB_iff]
-  decide
+  refine
+    { edgeLen := by decide
+      src_mem := by decide
+      dst_mem := by decide
+      src_not_sink := by decide
+      dst_not_source := by decide
+      heater_exists := by decide
+      sink_exists := by decide
+      heater_count := by decide
+      sink_count := by decide
+      nodes_nodup := by decide
+      edges_nodup := by decide }
 
 private theorem witness_edge_ok :
     ∀ p ∈ witnessSpec.pairs witnessState, EdgeOK witnessSpec p := by

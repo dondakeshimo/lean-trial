@@ -7,6 +7,7 @@ import LeanTrial.Proof.Basic
 import LeanTrial.Proof.Verify
 import LeanTrial.Proof.Witness
 import LeanTrial.Proof.CrossCheck
+import LeanTrial.Proof.Aggregate
 
 /-!
 # LeanTrial

@@ -51,7 +51,8 @@ lean-trial/
 │  │     ├─ Basic.lean           # モデルに依存しない算術的な事実
 │  │     ├─ Verify.lean          # `verify` の出力の精密化（辺・ノード・ヒーター出力）
 │  │     ├─ Witness.lean         # 仮定の非空虚性の証人
-│  │     └─ CrossCheck.lean      # `verify` の出力どうしのクロスチェック
+│  │     ├─ CrossCheck.lean      # `verify` の出力どうしのクロスチェック
+│  │     └─ Aggregate.lean       # 集計補題（ノードの和 = 辺の和）と収支・ヒーター下界
 │  ├─ Main.lean                  # exe `lean-trial`: stdin → 1 行 1 レスポンス
 │  └─ LeanTrialTest/
 │     └─ Main.lean               # exe `lean-trial-test`: 自己テスト + `#guard`（ワイヤー検査）
@@ -136,12 +137,12 @@ cd python && uv run ruff check .
 - Mathlib は**入れていない**（方針: なしで始め、証明が本格化したら toolchain ごと切り替える）。
 - 差分テストは「正常系の値」と「異常系の code/message」の両方を比較する。
 - Lean 側の層は `Proof/` → `Model/` → `Basic` の一方向。`Proof/` は `Bridge/` を知らない（ADR 0004）。
-- `Proof/Verify.lean` が `verify` の出力についての定理、`Proof/CrossCheck.lean` が出力どうしの一致、`Proof/Witness.lean` が仮定の非空虚性を持つ。
+- `Proof/Verify.lean` が `verify` の出力についての定理、`Proof/CrossCheck.lean` が出力どうしの一致、`Proof/Witness.lean` が仮定の非空虚性、`Proof/Aggregate.lean` が集計補題と系全体の収支・ヒーター下界を持つ。
 
 ## 未決定（勝手に決めない）
 
 - `corpus/` の生成方法（手書き固定のみ / 生成器を併用）
-- 証明の対象をどこまで広げるか（現在は `verify` の辺・ノード・ヒーター出力の条件と、派生水温と違反検査の一致まで。系全体の集計収支とヒーター下界への接続は未着手）
+- 証明の対象をどこまで広げるか（現在は `verify` の辺・ノード・ヒーター出力の条件、派生水温と違反検査の一致、系全体の集計収支とヒーター下界まで）
 - Mathlib 導入のタイミング
 
 ## 環境メモ

@@ -21,42 +21,21 @@ structure Spec.WellFormed (spec : Spec) (st : State) : Prop where
   src_mem : ∀ e ∈ spec.edges, spec.kindOf e.src ≠ none
   /-- 各辺の `to` がノードとして存在する。 -/
   dst_mem : ∀ e ∈ spec.edges, spec.kindOf e.dst ≠ none
+  /-- `source` ノードに流入する辺はない（辺の `from` は `source` でない）。 -/
+  src_not_sink : ∀ e ∈ spec.edges, ∀ n ∈ spec.nodes, e.src = n.id → n.kind ≠ .sink
+  /-- `sink` ノードから流出する辺はない（辺の `to` は `sink` でない）。 -/
+  dst_not_source : ∀ e ∈ spec.edges, ∀ n ∈ spec.nodes, e.dst = n.id → n.kind ≠ .source
   /-- `heater` ノードが存在する。 -/
   heater_exists : ∃ n ∈ spec.nodes, n.kind = .heater
   /-- `sink` ノードが存在する。 -/
   sink_exists : ∃ n ∈ spec.nodes, n.kind = .sink
+  /-- `heater` ノードはちょうど 1 個。 -/
+  heater_count : (spec.nodes.toList.filter (fun n => n.kind == .heater)).length = 1
+  /-- `sink` ノードはちょうど 1 個。 -/
+  sink_count : (spec.nodes.toList.filter (fun n => n.kind == .sink)).length = 1
   /-- ノード id が一意。 -/
   nodes_nodup : (spec.nodes.toList.map fun n => n.id).Nodup
   /-- 辺 id が一意。 -/
   edges_nodup : (spec.edges.toList.map fun e => e.id).Nodup
-
-/-- `WellFormed` の Bool 版。`#guard` と `decide` で使う。 -/
-def Spec.wellFormedB (spec : Spec) (st : State) : Bool :=
-  (st.edges.size == spec.edges.size) &&
-    spec.edges.toList.all (fun e => (spec.kindOf e.src).isSome && (spec.kindOf e.dst).isSome) &&
-    spec.nodes.toList.any (fun n => n.kind == .heater) &&
-    spec.nodes.toList.any (fun n => n.kind == .sink) &&
-    (spec.nodes.toList.map (fun n => n.id)).Nodup &&
-    (spec.edges.toList.map (fun e => e.id)).Nodup
-
-/-- `wellFormedB` と `WellFormed` は同じ述語。 -/
-theorem Spec.wellFormedB_iff (spec : Spec) (st : State) :
-    Spec.wellFormedB spec st = true ↔ Spec.WellFormed spec st := by
-  simp only [Spec.wellFormedB, Bool.and_eq_true, beq_iff_eq,
-    List.all_eq_true, List.any_eq_true, Option.isSome_iff_ne_none, Array.mem_toList_iff,
-    decide_eq_true_eq, NodeKind.beq_heater, NodeKind.beq_sink]
-  constructor
-  · rintro ⟨⟨⟨⟨⟨hLen, hAll⟩, hH⟩, hS⟩, hN⟩, hE⟩
-    exact
-      { edgeLen := hLen
-        src_mem := fun e he => (hAll e he).1
-        dst_mem := fun e he => (hAll e he).2
-        heater_exists := hH
-        sink_exists := hS
-        nodes_nodup := hN
-        edges_nodup := hE }
-  · intro hw
-    exact ⟨⟨⟨⟨⟨hw.edgeLen, fun e he => ⟨hw.src_mem e he, hw.dst_mem e he⟩⟩,
-      hw.heater_exists⟩, hw.sink_exists⟩, hw.nodes_nodup⟩, hw.edges_nodup⟩
 
 end LeanTrial
