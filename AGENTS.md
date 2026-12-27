@@ -43,11 +43,11 @@ lean-trial/
 │  │  ├─ Bridge/
 │  │  │  └─ JsonLines.lean       # 1 行 1 リクエストの境界面 `respond`
 │  │  └─ Proof/
-│  │     ├─ Basic.lean           # モデルに依存しない算術的な事実
-│  │     ├─ Verify.lean          # `verify` の出力の精密化（辺・ノード・ヒーター出力）
+│  │     ├─ Arithmetic.lean      # モデルに依存しない算術的な事実
+│  │     ├─ Soundness.lean       # `verify` の出力と辺・ノード・ヒーター条件の同値
 │  │     ├─ Witness.lean         # 仮定の非空虚性の証人
-│  │     ├─ CrossCheck.lean      # `verify` の出力どうしのクロスチェック
-│  │     └─ Aggregate.lean       # 集計補題（ノードの和 = 辺の和）と収支・ヒーター下界
+│  │     ├─ Consistency.lean     # `verify` の出力どうしの整合
+│  │     └─ Balance.lean         # 集計補題（ノードの和 = 辺の和）と収支・ヒーター下界
 │  ├─ Main.lean                  # exe `lean-trial`: stdin → 1 行 1 レスポンス
 │  └─ LeanTrialTest/
 │     └─ Main.lean               # exe `lean-trial-test`: 自己テスト + `#guard`（ワイヤー検査）
@@ -132,7 +132,7 @@ cd python && uv run ruff check .
 - Mathlib は**入れていない**（方針: なしで始め、証明が本格化したら toolchain ごと切り替える）。
 - 差分テストは「正常系の値」と「異常系の code/message」の両方を比較する。
 - Lean 側の層は `Proof/` → `Model/` → `Basic` の一方向。`Proof/` は `Bridge/` を知らない（ADR 0004）。
-- `Proof/Verify.lean` が `verify` の出力についての定理、`Proof/CrossCheck.lean` が出力どうしの一致、`Proof/Witness.lean` が仮定の非空虚性、`Proof/Aggregate.lean` が集計補題と系全体の収支・ヒーター下界を持つ。
+- `Proof/Soundness.lean` が `verify` の出力と条件の同値、`Proof/Consistency.lean` が出力どうしの整合、`Proof/Witness.lean` が仮定の非空虚性、`Proof/Balance.lean` が集計補題と系全体の収支・ヒーター下界を持つ。
 
 ## 未決定（勝手に決めない）
 

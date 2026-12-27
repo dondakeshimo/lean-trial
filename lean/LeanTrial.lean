@@ -3,11 +3,11 @@ import LeanTrial.Model.Basic
 import LeanTrial.Model.Verify
 import LeanTrial.Model.WellFormed
 import LeanTrial.Bridge.JsonLines
-import LeanTrial.Proof.Basic
-import LeanTrial.Proof.Verify
+import LeanTrial.Proof.Arithmetic
+import LeanTrial.Proof.Soundness
 import LeanTrial.Proof.Witness
-import LeanTrial.Proof.CrossCheck
-import LeanTrial.Proof.Aggregate
+import LeanTrial.Proof.Consistency
+import LeanTrial.Proof.Balance
 
 /-!
 # LeanTrial
@@ -24,9 +24,9 @@ Lean を「検証器」として Python 実装と突き合わせるためのモ�
 - `LeanTrial.Model.Verify`     : 検証器の意味論。I/O を持たない
 - `LeanTrial.Model.WellFormed` : 検証器が前提にしている構造の不変条件
 - `LeanTrial.Bridge.JsonLines` : 1 行 1 リクエストの境界面
-- `LeanTrial.Proof.Basic`      : モデルに依存しない算術的な事実
-- `LeanTrial.Proof.Verify`     : `verify` の出力についての定理
+- `LeanTrial.Proof.Arithmetic` : モデルに依存しない算術的な事実
+- `LeanTrial.Proof.Soundness`  : `verify` の出力と条件の同値
 - `LeanTrial.Proof.Witness`    : 仮定の非空虚性の証人
-- `LeanTrial.Proof.CrossCheck` : `verify` の出力どうしのクロスチェック
-- `LeanTrial.Proof.Aggregate`  : 集計補題と系全体の収支・ヒーター下界
+- `LeanTrial.Proof.Consistency`: `verify` の出力どうしの整合
+- `LeanTrial.Proof.Balance`    : 系全体の収支とヒーター下界
 -/

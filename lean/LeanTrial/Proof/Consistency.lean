@@ -1,7 +1,7 @@
 import Lean
 import LeanTrial.Model.Basic
 import LeanTrial.Model.Verify
-import LeanTrial.Proof.Verify
+import LeanTrial.Proof.Soundness
 
 /-!
 # `verify` の出力どうしのクロスチェック

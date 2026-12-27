@@ -4,8 +4,8 @@ import Lean
 # 給湯システムの算術的な事実
 
 モデルに直接依存しない、整数の算術として成り立つ性質だけを置く。
-検証器 `Spec.verify` の出力についての性質は `Proof/Verify.lean` と
-`Proof/CrossCheck.lean` にある（`Proof/` は `Model/` にのみ依存し、I/O を持たない。ADR 0004）。
+検証器 `Spec.verify` の出力についての性質は `Proof/Soundness.lean` と
+`Proof/Consistency.lean` にある（`Proof/` は `Model/` にのみ依存し、I/O を持たない。ADR 0004）。
 -/
 
 namespace LeanTrial

@@ -2,8 +2,8 @@ import Lean
 import LeanTrial.Model.Basic
 import LeanTrial.Model.Verify
 import LeanTrial.Model.WellFormed
-import LeanTrial.Proof.Verify
-import LeanTrial.Proof.Basic
+import LeanTrial.Proof.Soundness
+import LeanTrial.Proof.Arithmetic
 
 /-!
 # 集計補題

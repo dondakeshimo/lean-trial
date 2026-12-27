@@ -2,7 +2,7 @@ import Lean
 import LeanTrial.Model.Basic
 import LeanTrial.Model.Verify
 import LeanTrial.Model.WellFormed
-import LeanTrial.Proof.Verify
+import LeanTrial.Proof.Soundness
 
 /-!
 # 仮定の非空虚性
