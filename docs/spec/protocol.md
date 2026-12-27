@@ -3,7 +3,7 @@
 Lean と Python の間の**唯一の結合点**。片方が他方を import することはない。
 両者が同じ入力列を受け取り、同じ結果列を返すことを比較する（差分テスト）。
 
-- Lean 側の実装: `lean/LeanTrial/Basic.lean`（語彙）、`lean/LeanTrial/Bridge/JsonLines.lean`（境界面）、`lean/LeanTrial/Model/Basic.lean`（意味論）
+- Lean 側の実装: `lean/LeanTrial/Basic.lean`（語彙）、`lean/LeanTrial/Bridge/JsonLines.lean`（境界面）、`lean/LeanTrial/Model/Basic.lean`（入力の復号）、`lean/LeanTrial/Model/Verify.lean`（意味論）
 - Python 側の実装: `python/src/lean_trial/protocol.py`、`python/src/lean_trial/lean_cli.py`、`python/src/lean_trial/model.py`
 
 ## 転送形式
@@ -153,8 +153,8 @@ Lean 側は `LeanTrial.ErrorCode`、Python 側は `lean_trial.protocol.ErrorCode
 | 23 | 各辺: `capacity` が無い / 整数でない | `missing field: ...capacity` / `wrong type: ...capacity (expected integer)` |
 | 24 | 各辺: `id` が既出 | `duplicate id: <id>` |
 | 25 | 各辺: `from` / `to` が未知のノード | `unknown node: <id>` |
-| 26 | 各辺: `from` が `source` ノード | `source node has incoming edge: <edge id>` |
-| 27 | 各辺: `to` が `sink` ノード | `sink node has outgoing edge: <edge id>` |
+| 26 | 各辺: `to` が `source` ノード | `source node has incoming edge: <edge id>` |
+| 27 | 各辺: `from` が `sink` ノード | `sink node has outgoing edge: <edge id>` |
 | 28 | `state` が無い | `missing field: state` |
 | 29 | `state` が object でない | `wrong type: state (expected object)` |
 | 30 | `state.edges` が無い / array でない | `missing field: state.edges` / `wrong type: state.edges (expected array)` |

@@ -22,12 +22,7 @@ lean-trial/
 ├─ mise.toml                     # ツールの導入（uv / elan）とタスクの定義（`mise tasks` で一覧）
 ├─ .gitignore                    # Python + Lean。`lib/` と `*.so` が ignore 済みな点に注意
 ├─ docs/
-│  ├─ adr/                       # 設計判断の記録（1 決定 = 1 ファイル）
-│  │  ├─ TEMPLATE.md             # ADR の雛形
-│  │  ├─ INDEX.md                # ADR の索引と運用手順
-│  │  ├─ 0001_verifier_api_spec.md                 # 検証器 API の仕様（採用）
-│  │  ├─ 0002_spec_layout_and_violation_codes.md   # docs/spec への移動と違反コードの置き場（採用）
-│  │  └─ 0003_mise_and_version_ownership.md        # Make → mise、バージョンは elan / uv（採用）
+│  ├─ adr/                       # 設計判断の記録（1 決定 = 1 ファイル。索引は INDEX.md）
 │  └─ spec/
 │     └─ protocol.md             # 結合点の仕様（JSON Lines、入力スキーマ、違反コード、比較規則）
 ├─ corpus/                       # 差分テスト用の共有入力（JSONL、1 行 = 1 `input`）

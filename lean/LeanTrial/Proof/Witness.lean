@@ -8,7 +8,7 @@ import LeanTrial.Proof.Verify
 # 仮定の非空虚性
 
 `Spec.Sane`・`WellFormed`・`verify` の `feasible` を同時に満たす入力が実在することを示す。
-証人は `corpus/heater.jsonl` の 1 行目（保温タンク経由の正常な運転）。
+証人は `corpus/heater.jsonl` の 1 行目（ヒーター直行の正常な運転）。
 
 これがないと、これらの前提を持つ定理が空虚に真になりうる。
 -/

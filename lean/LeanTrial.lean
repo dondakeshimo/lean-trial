@@ -24,5 +24,9 @@ Lean を「検証器」として Python 実装と突き合わせるためのモ�
 - `LeanTrial.Model.Verify`     : 検証器の意味論。I/O を持たない
 - `LeanTrial.Model.WellFormed` : 検証器が前提にしている構造の不変条件
 - `LeanTrial.Bridge.JsonLines` : 1 行 1 リクエストの境界面
-- `LeanTrial.Proof.Basic`      : 性質の証明。`Model/` にのみ依存し、I/O を持たない
+- `LeanTrial.Proof.Basic`      : モデルに依存しない算術的な事実
+- `LeanTrial.Proof.Verify`     : `verify` の出力についての定理
+- `LeanTrial.Proof.Witness`    : 仮定の非空虚性の証人
+- `LeanTrial.Proof.CrossCheck` : `verify` の出力どうしのクロスチェック
+- `LeanTrial.Proof.Aggregate`  : 集計補題と系全体の収支・ヒーター下界
 -/

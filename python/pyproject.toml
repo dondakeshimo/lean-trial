@@ -72,5 +72,5 @@ mypy_path = "src"
 testpaths = ["tests"]
 addopts = "-q"
 markers = [
-  "integration: Lean 実行ファイルを起動するテスト（`make lean-build` が必要）",
+  "integration: Lean 実行ファイルを起動するテスト（`mise run lean-build` が必要）",
 ]
